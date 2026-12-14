@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>BirthBook · Your Vedic birth book</title>
+<meta name="description" content="A beautifully typeset Vedic birth book calculated from your exact birth time and place.">
+<meta name="theme-color" content="#07080f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<svg id="stars" class="stars-bg" aria-hidden="true"></svg>
+<div class="glow" aria-hidden="true"></div>
+
+<main id="formView">
+  <nav class="topnav"><a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".55"/><circle cx="32" cy="32" r="17" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="44.7" cy="19.3" r="4" fill="currentColor"/></svg>BirthBook</a></nav>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Vedic astrology, precisely calculated</p>
+      <h1>The book of the sky<br>on the minute you were born.</h1>
+      <p class="sub">Twenty chapters: your lagna and Navamsa, every planet and house, yogas and doshas, a 120-year dasha timeline and the year ahead. Calculated in your browser from real ephemeris data.</p>
+      <ul class="facts"><li>Sidereal · Lahiri</li><li>North &amp; South Indian charts</li><li>Western chapter included</li></ul>
+    </div>
+    <form id="birthForm" class="formcard" novalidate autocomplete="off">
+      <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="step active" data-step="1">
+        <label for="name">Whose book is this?</label>
+        <input id="name" type="text" placeholder="Full name" autocomplete="name">
+        <p class="hint">Used for the cover and your name number.</p>
+        <div class="actions"><button type="button" class="btn ghost" id="sampleBtn">See a sample book</button><button type="button" class="btn primary" data-next>Continue</button></div>
+      </div>
+      <div class="step" data-step="2">
+        <label>When were you born?</label>
+        <div class="row2"><div><small>Date</small><input id="dob" type="date" min="1800-01-01" max="2100-12-31"></div><div><small>Exact time</small><input id="tob" type="time"></div></div>
+        <p class="hint">The rising sign changes about every two hours, and fine charts every few minutes. Use the time on the birth certificate if you have it.</p>
+        <div class="actions"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn primary" data-next>Continue</button></div>
+      </div>
+      <div class="step" data-step="3">
+        <label for="place">Where were you born?</label>
+        <div class="ac"><input id="place" type="text" placeholder="Start typing a city" role="combobox" aria-autocomplete="list" aria-controls="acList"><ul id="acList" class="aclist" role="listbox" hidden></ul></div>
+        <p id="tzNote" class="tznote" aria-live="polite"></p>
+        <details class="adv"><summary>Time zone options</summary>
+          <p class="hint">We apply the historical time-zone and daylight-saving rules for your birth date automatically. Override only if you know better.</p>
+          <div class="row2"><div><small>Manual UTC offset</small><input id="offset" type="text" placeholder="e.g. +05:30"></div><label class="chk"><input id="lmt" type="checkbox"> Local mean time (births before standard time)</label></div>
+        </details>
+        <div class="actions"><button type="button" class="btn ghost" data-back>Back</button><button type="submit" class="btn primary">Create my book</button></div>
+      </div>
+      <p id="formErr" class="err" role="alert" hidden></p>
+      <p class="privacy">Your birth details stay on this device.</p>
+    </form>
+  </section>
+</main>
+
+<div id="loader" class="loader" hidden role="status" aria-live="polite">
+  <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="80" class="o1"/><circle cx="100" cy="100" r="52" class="o2"/><circle cx="100" cy="100" r="6" class="core"/><g class="spin1"><circle cx="180" cy="100" r="4"/></g><g class="spin2"><circle cx="100" cy="48" r="3"/></g></svg>
+  <p id="loadMsg">Calculating</p>
+</div>
+
+<div id="bookView" hidden>
+  <header class="bookbar">
+    <button class="iconbtn" id="tocBtn" aria-label="Contents"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+    <a class="brand" href="./"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2.6" opacity=".55"/><circle cx="32" cy="32" r="17" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="44.7" cy="19.3" r="4" fill="currentColor"/></svg><span>BirthBook</span></a>
+    <span id="bookTitle" class="booktitle"></span>
+    <div class="tools"><button class="btn small ghost" id="styleToggle" title="Chart style">North Indian</button><button class="btn small ghost" id="newBtn">New</button><button class="btn small primary" id="printBtn">Save as PDF</button></div>
+  </header>
+  <div class="bookwrap">
+    <aside class="tocwrap"><p class="toclbl">Contents</p><nav id="toc" class="toc"></nav></aside>
+    <article id="bookBody" class="book"></article>
+  </div>
+</div>
+<script src="vendor/astronomy.browser.min.js"></script>
+<script src="calc.js?v=1"></script>
+<script src="texts.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
