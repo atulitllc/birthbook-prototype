@@ -234,7 +234,10 @@ function build(inp) {
   const yr = new Date(NOW).getUTCMonth() === 11 ? new Date(NOW).getUTCFullYear() + 1 : new Date(NOW).getUTCFullYear();
   const months = []; let prev = null;
   for (let m = 0; m < 12; m++) { const ms = Date.UTC(yr, m, 15); const t = B.transitsAt(ch, ms); months.push({ ms, t, prev }); prev = t; }
-  h += chapter('transits', 16, 'Transits and the year ahead', 'Current gochara over your natal chart, and a month-by-month ' + yr + ' outlook', table(['Transiting', 'Sign', 'House from Lagna', 'From Moon', 'SAV in sign'], ['Saturn', 'Jupiter', 'Rahu', 'Ketu', 'Mars', 'Sun'].map(n => ['<b>' + n + '</b>', S[tr[n].sign] + ' ' + B.dms(B.degIn(tr[n].lon)), ord(tr[n].house), ord(tr[n].fromMoon), '<span class="' + (tr[n].sav >= 28 ? 'good' : tr[n].sav < 25 ? 'low' : '') + '">' + tr[n].sav + '</span>'])) + '<p class="lead">' + yearSummary(ch, months, yr) + '</p><div class="months">' + months.map(mo => monthCard(ch, mo)).join('') + '</div>' + tmplNote);
+  h += chapter('transits', 16, 'Transits and the year ahead', 'Current gochara over your natal chart, and a month-by-month ' + yr + ' outlook', table(['Transiting', 'Sign', 'House from Lagna', 'From Moon', 'SAV in sign'], ['Saturn', 'Jupiter', 'Rahu', 'Ketu', 'Mars', 'Sun'].map(n => ['<b>' + n + '</b>', S[tr[n].sign] + ' ' + B.dms(B.degIn(tr[n].lon)), ord(tr[n].house), ord(tr[n].fromMoon), '<span class="' + (tr[n].sav >= 28 ? 'good' : tr[n].sav < 25 ? 'low' : '') + '">' + tr[n].sav + '</span>'])) + '<p class="lead">' + yearSummary(ch, months, yr) + '</p>' + window.BBMonthly.renderMonths(ch, yr, md => monthStars(ch, md)));
+  // 10-year forecast
+  const FC = window.BBForecastUI.render({ ch, B, esc, table, fd, ord });
+  h += chapter('forecast', 0, 'Your next ten years', 'A year-by-year forecast for the 12 months from 19 Dec 2026 and the nine years after', FC.html);
   // Western
   const aspects = B.westAspects(ch); const W = ch.west;
   const el = [0, 0, 0, 0], mo2 = [0, 0, 0];
@@ -272,6 +275,12 @@ function houseReading(ch, b) {
   return s;
 }
 const FAV = { Sun: [3, 6, 10, 11], Mars: [3, 6, 11], Jupiter: [2, 5, 7, 9, 11], Saturn: [3, 6, 11] };
+function monthStars(ch, md) {
+  const t = B.transitsAt(ch, md.mid); let score = 0;
+  for (const n in FAV) score += FAV[n].includes(t[n].fromMoon) ? (n === 'Jupiter' || n === 'Saturn' ? 2 : 1) : 0;
+  if ([12, 1, 2].includes(t.Saturn.fromMoon)) score -= 1; if (t.Saturn.sav >= 28) score += 1;
+  return Math.max(1, Math.min(5, Math.round(score * 5 / 7) + 1));
+}
 function monthCard(ch, mo) {
   const t = mo.t; let score = 0;
   for (const n in FAV) score += FAV[n].includes(t[n].fromMoon) ? (n === 'Jupiter' || n === 'Saturn' ? 2 : 1) : 0;
